@@ -420,8 +420,8 @@ export const SPECIALISTS = [
     ],
   },
   {
-    slug: 'dr-jatin-zanzukariya',
-    name: 'Dr. Jatin Zanzukariya',
+    slug: 'dr-jatin-zanzarukiya',
+    name: 'Dr. Jatin Zanzarukiya',
     initials: 'JZ',
     image: '/doctors/dr-jatin.jpg',
     imageClass: 'w-full h-full object-cover object-[50%_18%]',
@@ -441,7 +441,7 @@ export const SPECIALISTS = [
       { days: 'Sunday', time: 'Closed' },
     ],
     bio: [
-      'Dr. Jatin Zanzukariya is the leading eye surgeon across Vinayak Healthcare, bringing over 5 years of dedicated clinical and surgical experience in modern ophthalmology.',
+      'Dr. Jatin Zanzarukiya is the leading eye surgeon across Vinayak Healthcare, bringing over 5 years of dedicated clinical and surgical experience in modern ophthalmology.',
       'He completed his MBBS from the renowned Baroda Medical College and earned his DNB in Ophthalmology from Pune, followed by specialized fellowships in Medical Retina (FMR) and Retinopathy of Prematurity (FROP).',
       'Renowned for his steady surgical precision, he excels in micro-incision cataract surgery, complex retinal care, and delicate premature infant eye screenings.',
       'He pairs advanced diagnostic technology with a calm, reassuring presence that puts every patient and family at ease before, during, and after surgery.',

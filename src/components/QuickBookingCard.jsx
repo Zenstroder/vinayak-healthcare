@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getSiteContent } from '../data/translations'
+import { createAppointment } from '../lib/bookings'
 
 export function QuickBookingCard({ lang = 'en' }) {
   const { t, firms } = getSiteContent(lang)
@@ -7,10 +8,10 @@ export function QuickBookingCard({ lang = 'en' }) {
   const [phone, setPhone] = useState('')
   const [firmSlug, setFirmSlug] = useState(firms[1].slug)
   const [serviceKey, setServiceKey] = useState('consultation')
-  const [submitted, setSubmitted] = useState(false)
+  const [status, setStatus] = useState({ loading: false, submitted: false, error: '' })
 
   useEffect(() => {
-    setSubmitted(false)
+    setStatus({ loading: false, submitted: false, error: '' })
   }, [lang])
 
   const selectedFirm = firms.find((f) => f.slug === firmSlug) || firms[1]
@@ -21,10 +22,26 @@ export function QuickBookingCard({ lang = 'en' }) {
       ? t.opticalsTab
       : t.medicoseTab
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!name.trim() || !phone.trim()) return
-    setSubmitted(true)
+
+    setStatus({ loading: true, submitted: false, error: '' })
+    const result = await createAppointment({
+      patient_name: name.trim(),
+      phone: phone.trim(),
+      appointment_type: serviceLabel,
+      firm_slug: selectedFirm.slug,
+      firm_name: selectedFirm.name,
+      consent: true,
+    })
+
+    if (!result.ok) {
+      setStatus({ loading: false, submitted: false, error: result.error })
+      return
+    }
+
+    setStatus({ loading: false, submitted: true, error: '' })
   }
 
   return (
@@ -43,7 +60,7 @@ export function QuickBookingCard({ lang = 'en' }) {
         </span>
       </div>
 
-      {submitted ? (
+      {status.submitted ? (
         <div className="py-8 text-center space-y-3">
           <span className="w-11 h-11 mx-auto rounded-full bg-[#2373F4] dark:bg-[#65D0F4] text-white dark:text-slate-950 flex items-center justify-center">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -62,17 +79,23 @@ export function QuickBookingCard({ lang = 'en' }) {
           <button
             type="button"
             onClick={() => {
-              setSubmitted(false)
+              setStatus({ loading: false, submitted: false, error: '' })
               setName('')
               setPhone('')
             }}
-            className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#65D0F4]/15 dark:bg-[#2373F4]/15 text-[#2373F4] dark:text-[#65D0F4] border border-blue-200 dark:border-blue-900"
+            className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#65D0F4]/15 dark:bg-[#2373F4]/15 text-blue-900 dark:text-sky-300 border border-blue-200 dark:border-blue-900"
           >
             {t.bookAnother}
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3.5">
+          {status.error && (
+            <p className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-2 text-xs text-rose-700 dark:text-rose-200">
+              {status.error}
+            </p>
+          )}
+
           <div>
             <label htmlFor="quick-firm" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
               {t.selectFirmLocation}
@@ -132,9 +155,10 @@ export function QuickBookingCard({ lang = 'en' }) {
 
           <button
             type="submit"
-            className="w-full py-2.5 px-5 rounded-full bg-gradient-to-r from-[#2373F4] to-[#578EF5] dark:from-[#65D0F4] dark:to-[#F2F7A0] text-white dark:text-slate-950 text-sm font-medium hover:from-[#578EF5] hover:to-[#65D0F4] transition-all shadow-md shadow-blue-800/20"
+            disabled={status.loading}
+            className="w-full py-2.5 px-5 rounded-full bg-gradient-to-r from-[#2373F4] to-[#578EF5] dark:from-[#65D0F4] dark:to-[#F2F7A0] text-white dark:text-slate-950 text-sm font-medium hover:from-[#578EF5] hover:to-[#65D0F4] transition-all shadow-md shadow-blue-800/20 disabled:opacity-60"
           >
-            {t.requestCallbackSlot}
+            {status.loading ? '...' : t.requestCallbackSlot}
           </button>
         </form>
       )}
