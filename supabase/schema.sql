@@ -34,9 +34,21 @@ create table if not exists public.callback_requests (
   status text not null default 'pending' check (status in ('pending', 'called', 'closed'))
 );
 
--- 3. Enable Row Level Security (RLS)
+-- 3. Staff, Doctor & Owner Profiles (linked to Supabase Auth users)
+create table if not exists public.staff_profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  email text unique not null,
+  full_name text not null,
+  role text not null check (role in ('owner', 'doctor', 'staff')),
+  firm_slug text,
+  doctor_name text
+);
+
+-- 4. Enable Row Level Security (RLS)
 alter table public.appointments enable row level security;
 alter table public.callback_requests enable row level security;
+alter table public.staff_profiles enable row level security;
 
 -- Public website visitors can INSERT new appointments & callback requests
 drop policy if exists "Allow public appointment insert" on public.appointments;
@@ -53,7 +65,7 @@ create policy "Allow public callback insert"
   to anon, authenticated
   with check (true);
 
--- Only authenticated staff/users can READ or UPDATE records (for the upcoming Portal)
+-- Authenticated staff, doctors, and owners can READ and UPDATE appointments & callbacks
 drop policy if exists "Allow authenticated read appointments" on public.appointments;
 create policy "Allow authenticated read appointments"
   on public.appointments
@@ -81,3 +93,28 @@ create policy "Allow authenticated update callbacks"
   for update
   to authenticated
   using (true);
+
+drop policy if exists "Allow authenticated read staff_profiles" on public.staff_profiles;
+create policy "Allow authenticated read staff_profiles"
+  on public.staff_profiles
+  for select
+  to authenticated
+  using (true);
+
+-- 5. Enable Realtime notifications for appointments & callbacks
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'appointments'
+  ) then
+    alter publication supabase_realtime add table public.appointments;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'callback_requests'
+  ) then
+    alter publication supabase_realtime add table public.callback_requests;
+  end if;
+end $$;

@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage'
 import { FirmPage } from './pages/FirmPage'
 import { TreatmentsPage } from './pages/TreatmentsPage'
 import { DoctorPage } from './pages/DoctorPage'
+import { PortalPage } from './pages/PortalPage'
 
 function parseHashRoute() {
   if (typeof window === 'undefined') return { slug: '', wingId: '' }
@@ -48,22 +49,25 @@ function App() {
   const { t, firms, specialists } = getSiteContent(lang)
   const isTreatmentsPage = route.slug === 'treatments'
   const isDoctorPage = route.slug === 'doctor'
+  const isPortalPage = route.slug === 'portal'
   const rawActiveDoctor = isDoctorPage ? getDoctorBySlug(route.wingId) : null
   const activeDoctor = rawActiveDoctor
     ? specialists.find((d) => d.slug === rawActiveDoctor.slug) || rawActiveDoctor
     : null
-  const rawActiveFirm = isTreatmentsPage || isDoctorPage ? null : getFirmBySlug(route.slug)
+  const rawActiveFirm = isTreatmentsPage || isDoctorPage || isPortalPage ? null : getFirmBySlug(route.slug)
   const activeFirm = rawActiveFirm ? firms.find((f) => f.slug === rawActiveFirm.slug) || rawActiveFirm : null
 
   useEffect(() => {
     if (isTreatmentsPage) {
       document.title = `${t.navTreatments} — ${t.companyName}`
+    } else if (isPortalPage) {
+      document.title = `${t.navStaffLogin} — ${t.companyName}`
     } else if (activeDoctor) {
       document.title = `${activeDoctor.name} — ${t.companyName}`
     } else {
       document.title = activeFirm ? `${activeFirm.name} — ${t.companyName}` : `${t.companyName} — ${t.topTagline}`
     }
-  }, [activeDoctor, activeFirm, isTreatmentsPage, t])
+  }, [activeDoctor, activeFirm, isTreatmentsPage, isPortalPage, t])
 
   const handleNavigate = useCallback((slug, wingId = '') => {
     const nextHash = slug ? (wingId ? `#/${slug}/${wingId}` : `#/${slug}`) : '#/'
@@ -85,7 +89,7 @@ function App() {
 
       <div className="relative z-10 min-h-screen flex flex-col">
         <Header
-          currentSlug={isTreatmentsPage ? 'treatments' : activeFirm?.slug || ''}
+          currentSlug={isTreatmentsPage ? 'treatments' : isPortalPage ? 'portal' : activeFirm?.slug || ''}
           onNavigate={handleNavigate}
           darkMode={darkMode}
           onToggleDark={() => setDarkMode((prev) => !prev)}
@@ -96,6 +100,8 @@ function App() {
         <main className="flex-1">
           {isTreatmentsPage ? (
             <TreatmentsPage onNavigate={handleNavigate} lang={lang} />
+          ) : isPortalPage ? (
+            <PortalPage onNavigate={handleNavigate} lang={lang} />
           ) : activeDoctor ? (
             <DoctorPage doctor={activeDoctor} onNavigate={handleNavigate} lang={lang} />
           ) : activeFirm ? (

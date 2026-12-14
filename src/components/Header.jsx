@@ -188,6 +188,21 @@ export function Header({ currentSlug, onNavigate, darkMode, onToggleDark, lang, 
           </button>
 
           <a
+            href="#/portal"
+            onClick={(e) => {
+              e.preventDefault()
+              onNavigate('portal')
+            }}
+            className={`hidden sm:inline-flex items-center px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors ${
+              currentSlug === 'portal'
+                ? 'bg-[#2373F4] dark:bg-[#65D0F4] text-white dark:text-slate-950 border-transparent'
+                : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#2373F4]'
+            }`}
+          >
+            {t.navStaffLogin}
+          </a>
+
+          <a
             href="#visit"
             className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#2373F4] to-[#578EF5] dark:from-[#65D0F4] dark:to-[#F2F7A0] text-white dark:text-slate-950 text-sm font-medium hover:from-[#578EF5] hover:to-[#65D0F4] transition-all shadow-sm shadow-blue-800/20"
           >
@@ -243,6 +258,20 @@ export function Header({ currentSlug, onNavigate, darkMode, onToggleDark, lang, 
             }`}
           >
             {t.navTreatments}
+          </a>
+          <a
+            href="#/portal"
+            onClick={(e) => {
+              e.preventDefault()
+              onNavigate('portal')
+            }}
+            className={`px-3 py-1.5 rounded-full transition-colors ${
+              currentSlug === 'portal'
+                ? 'bg-[#2373F4] dark:bg-[#65D0F4] text-white dark:text-slate-950'
+                : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            {t.navStaffLogin}
           </a>
         </div>
       </div>
