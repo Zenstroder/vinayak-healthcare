@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getSiteContent } from '../data/translations'
-import { buildWhatsAppUrl, createAppointment, getRoutingPhone } from '../lib/bookings'
+import { createAppointment } from '../lib/bookings'
 
 export function QuickBookingCard({ lang = 'en' }) {
   const { t, firms } = getSiteContent(lang)
@@ -8,10 +8,10 @@ export function QuickBookingCard({ lang = 'en' }) {
   const [phone, setPhone] = useState('')
   const [firmSlug, setFirmSlug] = useState(firms[1].slug)
   const [serviceKey, setServiceKey] = useState('consultation')
-  const [status, setStatus] = useState({ loading: false, submitted: false, error: '', waUrl: '', routedPhone: '' })
+  const [status, setStatus] = useState({ loading: false, submitted: false, error: '' })
 
   useEffect(() => {
-    setStatus({ loading: false, submitted: false, error: '', waUrl: '', routedPhone: '' })
+    setStatus({ loading: false, submitted: false, error: '' })
   }, [lang])
 
   const selectedFirm = firms.find((f) => f.slug === firmSlug) || firms[1]
@@ -26,7 +26,7 @@ export function QuickBookingCard({ lang = 'en' }) {
     e.preventDefault()
     if (!name.trim() || !phone.trim()) return
 
-    setStatus({ loading: true, submitted: false, error: '', waUrl: '', routedPhone: '' })
+    setStatus({ loading: true, submitted: false, error: '' })
     const result = await createAppointment({
       patient_name: name.trim(),
       phone: phone.trim(),
@@ -37,19 +37,11 @@ export function QuickBookingCard({ lang = 'en' }) {
     })
 
     if (!result.ok) {
-      setStatus({ loading: false, submitted: false, error: result.error, waUrl: '', routedPhone: '' })
+      setStatus({ loading: false, submitted: false, error: result.error })
       return
     }
 
-    const routedPhone = getRoutingPhone({ firmSlug: selectedFirm.slug, firms })
-    const waUrl = buildWhatsAppUrl(routedPhone, [
-      `Quick Booking — ${selectedFirm.name}`,
-      `Patient: ${name.trim()}`,
-      `Phone: ${phone.trim()}`,
-      `Service: ${serviceLabel}`,
-    ])
-    window.open(waUrl, '_blank', 'noopener,noreferrer')
-    setStatus({ loading: false, submitted: true, error: '', waUrl, routedPhone })
+    setStatus({ loading: false, submitted: true, error: '' })
   }
 
   return (
@@ -84,29 +76,17 @@ export function QuickBookingCard({ lang = 'en' }) {
               .replace('{firm}', selectedFirm.name)
               .replace('{service}', serviceLabel)}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            {status.waUrl && (
-              <a
-                href={status.waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
-              >
-                {t.sendOnWhatsApp} ({status.routedPhone})
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setStatus({ loading: false, submitted: false, error: '', waUrl: '', routedPhone: '' })
-                setName('')
-                setPhone('')
-              }}
-              className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#65D0F4]/15 dark:bg-[#2373F4]/15 text-blue-900 dark:text-sky-300 border border-blue-200 dark:border-blue-900"
-            >
-              {t.bookAnother}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus({ loading: false, submitted: false, error: '' })
+              setName('')
+              setPhone('')
+            }}
+            className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#65D0F4]/15 dark:bg-[#2373F4]/15 text-blue-900 dark:text-sky-300 border border-blue-200 dark:border-blue-900"
+          >
+            {t.bookAnother}
+          </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3.5">

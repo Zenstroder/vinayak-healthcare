@@ -1,11 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getSiteContent } from '../data/translations'
-import {
-  buildWhatsAppUrl,
-  createAppointment,
-  createCallbackRequest,
-  getRoutingPhone,
-} from '../lib/bookings'
+import { createAppointment, createCallbackRequest } from '../lib/bookings'
 import { Reveal } from './Reveal'
 
 const TIME_SLOTS = [
@@ -38,8 +33,6 @@ export function InquirySection({ activeFirm = null, lang = 'en' }) {
     loading: false,
     submitted: false,
     error: '',
-    waUrl: '',
-    routedPhone: '',
   })
 
   const [callback, setCallback] = useState({
@@ -53,15 +46,13 @@ export function InquirySection({ activeFirm = null, lang = 'en' }) {
     loading: false,
     submitted: false,
     error: '',
-    waUrl: '',
-    routedPhone: '',
   })
 
   useEffect(() => {
     setBooking((prev) => ({ ...prev, firmSlug: defaultFirmSlug, doctor: '' }))
     setCallback((prev) => ({ ...prev, firmSlug: defaultFirmSlug }))
-    setBookingStatus({ loading: false, submitted: false, error: '', waUrl: '', routedPhone: '' })
-    setCallbackStatus({ loading: false, submitted: false, error: '', waUrl: '', routedPhone: '' })
+    setBookingStatus({ loading: false, submitted: false, error: '' })
+    setCallbackStatus({ loading: false, submitted: false, error: '' })
   }, [defaultFirmSlug])
 
   const selectedFirm = useMemo(
@@ -91,7 +82,7 @@ export function InquirySection({ activeFirm = null, lang = 'en' }) {
     e.preventDefault()
     if (!booking.name.trim() || !booking.phone.trim() || !booking.consent) return
 
-    setBookingStatus({ loading: true, submitted: false, error: '', waUrl: '', routedPhone: '' })
+    setBookingStatus({ loading: true, submitted: false, error: '' })
     const result = await createAppointment({
       patient_name: booking.name.trim(),
       phone: booking.phone.trim(),
@@ -109,36 +100,18 @@ export function InquirySection({ activeFirm = null, lang = 'en' }) {
     })
 
     if (!result.ok) {
-      setBookingStatus({ loading: false, submitted: false, error: result.error, waUrl: '', routedPhone: '' })
+      setBookingStatus({ loading: false, submitted: false, error: result.error })
       return
     }
 
-    const routedPhone = getRoutingPhone({
-      firmSlug: selectedFirm.slug,
-      doctorName: booking.doctor,
-      firms,
-      specialists,
-    })
-    const waUrl = buildWhatsAppUrl(routedPhone, [
-      `New Appointment — ${selectedFirm.name}`,
-      `Patient: ${booking.name.trim()}`,
-      `Phone: ${booking.phone.trim()}`,
-      booking.doctor ? `Doctor: ${booking.doctor}` : '',
-      booking.appointmentType ? `Type: ${booking.appointmentType}` : '',
-      booking.date ? `Date: ${booking.date}` : '',
-      booking.time ? `Time: ${booking.time}` : '',
-      booking.language ? `Language: ${booking.language}` : '',
-      booking.message.trim() ? `Note: ${booking.message.trim()}` : '',
-    ])
-    window.open(waUrl, '_blank', 'noopener,noreferrer')
-    setBookingStatus({ loading: false, submitted: true, error: '', waUrl, routedPhone })
+    setBookingStatus({ loading: false, submitted: true, error: '' })
   }
 
   const handleCallbackSubmit = async (e) => {
     e.preventDefault()
     if (!callback.name.trim() || !callback.phone.trim() || !callback.consent) return
 
-    setCallbackStatus({ loading: true, submitted: false, error: '', waUrl: '', routedPhone: '' })
+    setCallbackStatus({ loading: true, submitted: false, error: '' })
     const result = await createCallbackRequest({
       patient_name: callback.name.trim(),
       phone: callback.phone.trim(),
@@ -149,23 +122,11 @@ export function InquirySection({ activeFirm = null, lang = 'en' }) {
     })
 
     if (!result.ok) {
-      setCallbackStatus({ loading: false, submitted: false, error: result.error, waUrl: '', routedPhone: '' })
+      setCallbackStatus({ loading: false, submitted: false, error: result.error })
       return
     }
 
-    const routedPhone = getRoutingPhone({
-      firmSlug: selectedCallbackFirm.slug,
-      firms,
-      specialists,
-    })
-    const waUrl = buildWhatsAppUrl(routedPhone, [
-      `Callback Request — ${selectedCallbackFirm.name}`,
-      `Name: ${callback.name.trim()}`,
-      `Phone: ${callback.phone.trim()}`,
-      callback.language ? `Language: ${callback.language}` : '',
-    ])
-    window.open(waUrl, '_blank', 'noopener,noreferrer')
-    setCallbackStatus({ loading: false, submitted: true, error: '', waUrl, routedPhone })
+    setCallbackStatus({ loading: false, submitted: true, error: '' })
   }
 
   const inputClass =
@@ -201,40 +162,28 @@ export function InquirySection({ activeFirm = null, lang = 'en' }) {
                   {booking.time ? `(${booking.time}) ` : ''}
                   {t.appointmentRecordedSuffix}
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                  {bookingStatus.waUrl && (
-                    <a
-                      href={bookingStatus.waUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
-                    >
-                      {t.sendOnWhatsApp} ({bookingStatus.routedPhone})
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBookingStatus({ loading: false, submitted: false, error: '', waUrl: '', routedPhone: '' })
-                      setBooking((prev) => ({
-                        ...prev,
-                        name: '',
-                        phone: '',
-                        dob: '',
-                        gender: '',
-                        language: '',
-                        appointmentType: '',
-                        doctor: '',
-                        date: '',
-                        time: '',
-                        message: '',
-                      }))
-                    }}
-                    className="px-4 py-2 rounded-full text-xs font-medium bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-800 text-blue-900 dark:text-sky-300"
-                  >
-                    {t.bookAnotherAppointment}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookingStatus({ loading: false, submitted: false, error: '' })
+                    setBooking((prev) => ({
+                      ...prev,
+                      name: '',
+                      phone: '',
+                      dob: '',
+                      gender: '',
+                      language: '',
+                      appointmentType: '',
+                      doctor: '',
+                      date: '',
+                      time: '',
+                      message: '',
+                    }))
+                  }}
+                  className="px-4 py-2 rounded-full text-xs font-medium bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-800 text-blue-900 dark:text-sky-300"
+                >
+                  {t.bookAnotherAppointment}
+                </button>
               </div>
             ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-3.5">
@@ -440,28 +389,16 @@ export function InquirySection({ activeFirm = null, lang = 'en' }) {
                       .replace('{phone}', callback.phone)
                       .replace('{lang}', callback.language ? ` (${callback.language})` : '')}
                   </p>
-                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                    {callbackStatus.waUrl && (
-                      <a
-                        href={callbackStatus.waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
-                      >
-                        {t.sendOnWhatsApp} ({callbackStatus.routedPhone})
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCallbackStatus({ loading: false, submitted: false, error: '', waUrl: '', routedPhone: '' })
-                        setCallback((prev) => ({ ...prev, name: '', phone: '', language: '' }))
-                      }}
-                      className="px-4 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-800 text-blue-900 dark:text-sky-300"
-                    >
-                      {t.requestAnotherCall}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCallbackStatus({ loading: false, submitted: false, error: '' })
+                      setCallback((prev) => ({ ...prev, name: '', phone: '', language: '' }))
+                    }}
+                    className="px-4 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-800 text-blue-900 dark:text-sky-300"
+                  >
+                    {t.requestAnotherCall}
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleCallbackSubmit} className="space-y-3.5">
