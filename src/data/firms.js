@@ -10,7 +10,7 @@ export const FIRMS = [
     groupType: 'hospital',
     tagline: 'Comprehensive hospital care with integrated pharmacy and optical services.',
     description:
-      'Siddhi Vinayak Hospital delivers dependable inpatient and outpatient care, supported right inside the premises by Siddhi Vinayak Medicose and Sorab Chasma Ghar.',
+      'Siddhi Vinayak Hospital delivers dependable inpatient and outpatient care, supported right inside the premises by Siddhi Vinayak Medicose and Sourabh Chasma Ghar.',
     hours: 'Mon – Sat: 9:00 AM – 8:00 PM',
     address: 'Railway Station Road, Behind Govt. Senior Sec. School, Sardarshahar (Churu), Rajasthan — 331403',
     phones: ['7976496340', '8094370238'],
@@ -37,10 +37,10 @@ export const FIRMS = [
         ],
       },
       {
-        id: 'sorab-chasma-ghar',
+        id: 'sourabh-chasma-ghar',
         type: 'optical',
         typeLabel: 'Optical',
-        name: 'Sorab Chasma Ghar',
+        name: 'Sourabh Chasma Ghar',
         tagline: 'Trusted in-house optical center for frames and prescription eyewear.',
         description:
           'Serving patients and visitors at Siddhi Vinayak Hospital with comfortable everyday frames, accurate lens fitting, and dependable optical adjustments.',
@@ -496,7 +496,7 @@ export const PATIENT_STORIES = [
   },
   {
     quote:
-      'Having Siddhi Vinayak Medicose and Sorab Chasma Ghar right inside the hospital made our family’s visit effortless and reassuring.',
+      'Having Siddhi Vinayak Medicose and Sourabh Chasma Ghar right inside the hospital made our family’s visit effortless and reassuring.',
     author: 'Patient Experience — Hospital & Pharmacy',
     firm: 'Siddhi Vinayak Hospital',
   },

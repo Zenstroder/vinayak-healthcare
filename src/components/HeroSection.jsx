@@ -74,7 +74,7 @@ const SLIDES = [
       titleHighlight: 'Hospital & Pharmacy',
       titleEnd: 'care for your family.',
       subtitle:
-        'Dependable outpatient & inpatient support backed by genuine medicines at Siddhi Vinayak Medicose and eyewear at Sorab Chasma Ghar.',
+        'Dependable outpatient & inpatient support backed by genuine medicines at Siddhi Vinayak Medicose and eyewear at Sourabh Chasma Ghar.',
     },
     hi: {
       badge: 'सिद्धि विनायक हॉस्पिटल एवं मेडिकोज़',
@@ -82,7 +82,7 @@ const SLIDES = [
       titleHighlight: 'विश्वसनीय हॉस्पिटल व फार्मेसी',
       titleEnd: 'सेवाएं।',
       subtitle:
-        'सिद्धि विनायक मेडिकोज़ की प्रामाणिक दवाओं और सोरब चश्मा घर की ऑप्टिकल सेवाओं के साथ संपूर्ण चिकित्सा देखभाल।',
+        'सिद्धि विनायक मेडिकोज़ की प्रामाणिक दवाओं और सौरभ चश्मा घर की ऑप्टिकल सेवाओं के साथ संपूर्ण चिकित्सा देखभाल।',
     },
   },
   {
