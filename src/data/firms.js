@@ -432,7 +432,7 @@ export const SPECIALISTS = [
     stats: [
       { value: '10+ Years', label: 'Experience' },
       { value: 'FMR & FROP', label: 'Fellowships' },
-      { value: 'Retina & Phaco', label: 'Surgical Focus' },
+      { value: 'Cataract, Retina & ROP', label: 'Specialist' },
     ],
     education: 'MBBS (Baroda) • DOMS (MAMC, Delhi) • DNB, FMR & FROP (H.V. Desai, Pune)',
     specialisation: 'Cataract, Medical Retina (FMR) & ROP (FROP)',

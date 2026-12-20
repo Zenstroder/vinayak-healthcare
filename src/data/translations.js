@@ -608,7 +608,7 @@ const HI_SPECIALISTS = [
     stats: [
       { value: '10+ वर्ष', label: 'अनुभव' },
       { value: 'FMR व FROP', label: 'फ़ेलोशिप' },
-      { value: 'रेटिना व फेको', label: 'शल्य विशेषज्ञता' },
+      { value: 'मोतियाबिंद, रेटिना व ROP', label: 'विशेषज्ञ' },
     ],
     education: 'MBBS (बड़ौदा) • DOMS (MAMC, दिल्ली) • DNB, FMR व FROP (H.V. देसाई, पुणे)',
     specialisation: 'मोतियाबिंद, मेडिकल रेटिना (FMR) व ROP (FROP)',
